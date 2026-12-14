@@ -117,13 +117,13 @@ function renderFilters() {
 }
 function renderCourses() {
   const query = search.value.trim().toLowerCase();
-  const pool = query ? courses : personalizedCourses(profile);
+  const pool = query || !profile ? courses : personalizedCourses(profile);
   const visible = pool.filter(course => (activeCategory === 'All topics' || course.category === activeCategory) && (!query || `${course.title} ${course.category} ${course.description} ${course.audience || ''} ${course.tags.join(' ')}`.toLowerCase().includes(query))).sort((first, second) => courseScore(second, profile) - courseScore(first, profile));
   document.querySelector('#results-count').textContent = `${visible.length} ${visible.length === 1 ? 'TOPIC' : 'TOPICS'}`;
-  document.querySelector('#catalog-scope').textContent = query ? 'SEARCHING THE FULL LIBRARY' : profile ? 'SELECTED FOR YOUR PROFILE' : 'CREATE A PROFILE OR SEARCH';
+  document.querySelector('#catalog-scope').textContent = query ? 'SEARCHING THE FULL LIBRARY' : profile ? 'SELECTED FOR YOUR PROFILE' : 'ALL LEARNING TOPICS';
   const emptyState = document.querySelector('#empty-state');
   emptyState.hidden = visible.length > 0;
-  emptyState.textContent = query ? 'No topics match your search. Try another keyword or category.' : profile ? 'No recommended topics match this category. Try another category or search the full library.' : 'Create your learning profile for recommendations, or search for a course.';
+  emptyState.textContent = query ? 'No topics match your search. Try another keyword or category.' : profile ? 'No recommended topics match this category. Try another category or search the full library.' : 'No topics match this category. Try another category or search the full library.';
   grid.innerHTML = visible.map(course => `<article class="course-card"><div class="course-image" style="background-image:url('https://images.unsplash.com/${course.image}?auto=format&fit=crop&w=700&q=80')"><span class="course-number">${String(courses.indexOf(course) + 1).padStart(2, '0')} / ${course.level.toUpperCase()}</span></div><div class="course-body"><div class="course-category">${course.category}</div><h3>${course.title}</h3><p>${course.description}</p><div class="course-footer"><span>${course.masterclass ? 'Part 1 available' : course.roleCourse ? '3 lessons available' : 'In development'}</span><button type="button" data-course="${courses.indexOf(course)}">${course.masterclass ? 'Explore masterclass' : course.roleCourse ? 'Start course' : 'View topic'} &rarr;</button></div></div></article>`).join('');
 }
 function showCourse(index) {
@@ -294,7 +294,6 @@ function handleAccountState(next) {
   updateProfile();
   if (initialAccountState && available) {
     initialAccountState = false;
-    if (!profile && next.status === 'guest') openIntake();
   } else if (next.status !== 'loading') initialAccountState = false;
 }
 window.addEventListener('learning-account-state', event => handleAccountState(event.detail));
